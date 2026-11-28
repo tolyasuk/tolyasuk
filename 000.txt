@@ -1,0 +1,41 @@
+Самый удобный и точный способ — с помощью **ffprobe** (он идёт в комплекте с ffmpeg):
+
+```bash
+ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 input.mp4
+```
+
+Команда выведет просто число (например, `4926`).
+
+### Что означают параметры:
+
+- `-count_frames` — реально считает кадры (не доверяет метаданным, которые иногда отсутствуют или неверны)
+- `-select_streams v:0` — берёт первый видеопоток
+- `-of default=noprint_wrappers=1:nokey=1` — выводит только число
+
+### Альтернативные варианты
+
+**1. Быстрый способ через ffmpeg (без перекодирования):**
+
+```bash
+ffmpeg -i input.mp4 -map 0:v:0 -c copy -f null -
+```
+
+В конце вывода ищите строку вида:
+
+```
+frame= 4926 fps=...
+```
+
+**2. Ещё быстрее (считает пакеты, обычно совпадает с кадрами):**
+
+```bash
+ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 input.mp4
+```
+
+### Важные замечания
+
+- `-count_frames` точнее, но медленнее (особенно на длинных видео), потому что декодирует поток.
+- `nb_frames` из метаданных может быть неточным или отсутствовать.
+- Для переменного FPS (VFR) реальное количество кадров можно узнать только через подсчёт (`-count_frames`).
+
+Замените `input.mp4` на путь к вашему файлу.
