@@ -1,0 +1,64 @@
+import os
+from pathlib import Path
+
+print("=" * 50)
+print("Программа создания HTML-ссылок из txt-файлов")
+print("=" * 50)
+
+# Спрашиваем путь к папке
+while True:
+    folder_path = input("\nВведите путь к папке с файлами 001.txt, 002.txt и т.д.\n"
+                        "(можно просто перетащить папку в окно и нажать Enter):\n> ").strip().strip('"')
+    
+    folder = Path(folder_path)
+    
+    if folder.exists() and folder.is_dir():
+        break
+    else:
+        print("❌ Такая папка не найдена. Попробуйте ещё раз.")
+
+# Ищем все .txt файлы и сортируем
+txt_files = sorted(folder.glob("*.txt"))
+
+if not txt_files:
+    print("\n❌ В указанной папке текстовые файлы не найдены!")
+    input("\nНажмите Enter, чтобы закрыть...")
+    exit()
+
+html_parts = []
+
+print(f"\nНайдено файлов: {len(txt_files)}")
+print("Обрабатываю...")
+
+for file in txt_files:
+    content = file.read_text(encoding="utf-8").strip()
+    
+    if not content:
+        print(f"  Пропущен пустой файл: {file.name}")
+        continue
+    
+    # Берём первую строку
+    url = content.splitlines()[0].strip()
+    
+    html = f'<a href="{url}">{url}</a>'
+    html_parts.append(html)
+    print(f"  ✓ {file.name}")
+
+if not html_parts:
+    print("\n❌ Не удалось получить ни одной ссылки.")
+    input("\nНажмите Enter, чтобы закрыть...")
+    exit()
+
+# Собираем результат
+result = "\n<br>\n<br>\n".join(html_parts)
+
+# Сохраняем результат в ту же папку
+output_file = folder / "links.html"
+output_file.write_text(result, encoding="utf-8")
+
+print("\n" + "=" * 50)
+print(f"✅ Готово! Обработано ссылок: {len(html_parts)}")
+print(f"Результат сохранён в файл:\n{output_file}")
+print("=" * 50)
+
+input("\nНажмите Enter, чтобы закрыть программу...")
