@@ -1,0 +1,103 @@
+import tkinter as tk
+from tkinter import filedialog, messagebox
+from pathlib import Path
+
+def process_folder():
+    # Открываем диалог выбора папки
+    folder_path = filedialog.askdirectory(title="Выберите папку с файлами 001.txt, 002.txt...")
+    
+    if not folder_path:
+        return  # Пользователь нажал «Отмена»
+    
+    folder = Path(folder_path)
+    txt_files = sorted(folder.glob("*.txt"))
+    
+    if not txt_files:
+        messagebox.showwarning("Внимание", "В выбранной папке не найдено текстовых файлов (.txt)")
+        return
+    
+    html_parts = []
+    
+    for file in txt_files:
+        try:
+            content = file.read_text(encoding="utf-8").strip()
+            if not content:
+                continue
+            
+            url = content.splitlines()[0].strip()
+            html = f'<a href="{url}">{url}</a>'
+            html_parts.append(html)
+        except Exception as e:
+            print(f"Ошибка в файле {file.name}: {e}")
+    
+    if not html_parts:
+        messagebox.showwarning("Внимание", "Не удалось получить ни одной ссылки из файлов.")
+        return
+    
+    # Собираем результат
+    result = "\n<br>\n<br>\n".join(html_parts)
+    
+    # Сохраняем файл
+    output_file = folder / "links.html"
+    output_file.write_text(result, encoding="utf-8")
+    
+    messagebox.showinfo(
+        "Готово!",
+        f"Успешно обработано ссылок: {len(html_parts)}\n\n"
+        f"Результат сохранён в файл:\n{output_file}"
+    )
+
+# === Создание окна ===
+root = tk.Tk()
+root.title("Создание HTML-ссылок")
+root.geometry("420x220")
+root.resizable(False, False)
+
+# Центрируем окно
+root.update_idletasks()
+x = (root.winfo_screenwidth() // 2) - (420 // 2)
+y = (root.winfo_screenheight() // 2) - (220 // 2)
+root.geometry(f"+{x}+{y}")
+
+# Заголовок
+title_label = tk.Label(
+    root, 
+    text="Создание HTML-ссылок из txt-файлов",
+    font=("Segoe UI", 12, "bold")
+)
+title_label.pack(pady=(25, 10))
+
+# Описание
+desc_label = tk.Label(
+    root,
+    text="Выберите папку, в которой лежат файлы\n001.txt, 002.txt, 003.txt и т.д.",
+    font=("Segoe UI", 10),
+    justify="center"
+)
+desc_label.pack(pady=(0, 20))
+
+# Кнопка
+open_button = tk.Button(
+    root,
+    text="📂  Открыть папку",
+    font=("Segoe UI", 11),
+    width=22,
+    height=2,
+    command=process_folder,
+    cursor="hand2"
+)
+open_button.pack()
+
+# Запуск
+root.mainloop()
+
+
+
+
+
+=====
+
+
+pyinstaller --onefile --noconsole --name "HTML_Links" make_links_gui.py
+
+
