@@ -1,0 +1,12 @@
+# Читаем файл
+with open("input.txt", "r", encoding="utf-8") as f:
+    text = f.read()
+
+# Заменяем
+result = text.replace("<br>", "<br><br>")
+
+# Сохраняем результат
+with open("output.txt", "w", encoding="utf-8") as f:
+    f.write(result)
+
+print("Готово! Результат сохранён в output.txt")
