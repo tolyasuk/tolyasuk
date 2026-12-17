@@ -1,0 +1,49 @@
+import tkinter as tk
+from tkinter import scrolledtext, messagebox
+
+def replace_text():
+    find = entry_find.get()
+    replace_with = entry_replace.get()
+    
+    if not find:
+        messagebox.showwarning("Внимание", "Введите текст, который нужно найти")
+        return
+    
+    text = text_area.get("1.0", tk.END)
+    new_text = text.replace(find, replace_with)
+    
+    text_area.delete("1.0", tk.END)
+    text_area.insert("1.0", new_text)
+    
+    messagebox.showinfo("Готово", "Замена выполнена!")
+
+# Создание окна
+root = tk.Tk()
+root.title("Автозамена текста")
+root.geometry("700x550")
+root.resizable(True, True)
+
+# Поле "Найти"
+tk.Label(root, text="Найти:", font=("Arial", 11)).pack(anchor="w", padx=10, pady=(10, 0))
+entry_find = tk.Entry(root, font=("Arial", 11), width=60)
+entry_find.pack(padx=10, pady=5, fill="x")
+entry_find.insert(0, "<br>")  # значение по умолчанию
+
+# Поле "Заменить на"
+tk.Label(root, text="Заменить на:", font=("Arial", 11)).pack(anchor="w", padx=10, pady=(10, 0))
+entry_replace = tk.Entry(root, font=("Arial", 11), width=60)
+entry_replace.pack(padx=10, pady=5, fill="x")
+entry_replace.insert(0, "<br><br>")  # значение по умолчанию
+
+# Кнопка замены
+btn = tk.Button(root, text="Выполнить замену", font=("Arial", 12, "bold"),
+                bg="#4CAF50", fg="white", command=replace_text, height=1)
+btn.pack(pady=10)
+
+# Большое текстовое поле
+tk.Label(root, text="Текст:", font=("Arial", 11)).pack(anchor="w", padx=10)
+text_area = scrolledtext.ScrolledText(root, font=("Consolas", 11), wrap=tk.WORD)
+text_area.pack(padx=10, pady=5, fill="both", expand=True)
+
+# Запуск
+root.mainloop()
