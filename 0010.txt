@@ -47,3 +47,6 @@ text_area.pack(padx=10, pady=5, fill="both", expand=True)
 
 # Запуск
 root.mainloop()
+
+
+https://notepad-plus-plus.org
